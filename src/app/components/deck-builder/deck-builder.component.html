@@ -1,0 +1,123 @@
+<div class="deck-builder-wrapper">
+  
+  <!-- Encabezado -->
+  <header class="builder-header glass-panel">
+    <button class="btn-back" (click)="goBack()">◀ Menú Principal</button>
+    <h1 class="builder-title">Fábrica de Mazos</h1>
+    <div class="deck-counter" [ngClass]="{'valid': selectedDeck.length === 12}">
+      <span class="count-value">{{ selectedDeck.length }}</span> / 12 Cartas
+    </div>
+  </header>
+
+  <main class="builder-main">
+    <!-- Catálogo de Cartas (Izquierda) -->
+    <section class="catalog-section glass-panel">
+      <div class="catalog-controls">
+        <h2 class="section-heading">Cartas Disponibles</h2>
+        
+        <!-- Filtros de Tipo -->
+        <div class="filter-bar">
+          <button class="filter-btn" 
+                  [class.active]="selectedTypeFilter === 'Todos'" 
+                  (click)="setTypeFilter('Todos')">
+            Todos
+          </button>
+          <button class="filter-btn" 
+                  *ngFor="let type of typesList"
+                  [class.active]="selectedTypeFilter === type" 
+                  [ngClass]="'filter-' + type.toLowerCase().replace('é', 'e')"
+                  (click)="setTypeFilter(type)">
+            {{ type }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Cuadrícula Desplazable -->
+      <div class="cards-scroll-grid">
+        <div class="card-wrapper" 
+             *ngFor="let card of getFilteredCards()"
+             [class.already-in-deck]="isCardSelected(card)">
+          <app-pokemon-card 
+            [card]="card" 
+            [isSelected]="isCardSelected(card)"
+            (cardClick)="toggleCardInDeck($event)">
+          </app-pokemon-card>
+          <div class="selection-indicator">EN MAZO</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Estadísticas y Mazo (Derecha) -->
+    <section class="deck-panel-section">
+      
+      <!-- Panel de Estadísticas -->
+      <div class="stats-dashboard glass-panel">
+        <h3 class="section-heading">Estadísticas del Mazo</h3>
+        
+        <div class="metric-row">
+          <div class="metric-label">PS Promedio del Mazo</div>
+          <div class="metric-value">{{ getAverageHp() }} PS</div>
+          <div class="metric-bar-outer">
+            <div class="metric-bar-inner hp" [style.width.%]="(getAverageHp() / 220) * 100"></div>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-label">Daño Promedio de Ataque</div>
+          <div class="metric-value">{{ getAverageDamage() }} DMG</div>
+          <div class="metric-bar-outer">
+            <div class="metric-bar-inner dmg" [style.width.%]="(getAverageDamage() / 130) * 100"></div>
+          </div>
+        </div>
+
+        <div class="type-distribution">
+          <span class="dist-title">Balance de Elementos</span>
+          <div class="type-meters">
+            <div class="type-meter" *ngFor="let type of typesList">
+              <span class="type-meter-label">{{ type }}</span>
+              <div class="type-meter-bar-outer" [ngClass]="'bar-' + type.toLowerCase().replace('é', 'e')">
+                <div class="type-meter-bar-inner" [style.width.%]="getTypePercentage(type)"></div>
+              </div>
+              <span class="type-meter-count">{{ getTypeCount(type) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mazo Actual -->
+      <div class="deck-list-container glass-panel">
+        <div class="deck-controls-row">
+          <h3 class="section-heading">Tu Mazo</h3>
+          <div class="control-buttons">
+            <button class="btn-action" (click)="autoFillDeck()">Completar</button>
+            <button class="btn-action danger" (click)="clearDeck()">Limpiar</button>
+          </div>
+        </div>
+
+        <!-- Lista del Mazo Desplazable -->
+        <div class="deck-list-scroll">
+          <div class="deck-list-empty" *ngIf="selectedDeck.length === 0">
+            🎴 Haz clic en las cartas del catálogo de la izquierda para agregarlas a tu mazo de 12 cartas.
+          </div>
+          
+          <div class="deck-item-row" *ngFor="let card of selectedDeck; let idx = index" (click)="toggleCardInDeck(card)">
+            <span class="deck-item-index">#{{ idx + 1 }}</span>
+            <span class="deck-item-badge" [ngClass]="'badge-' + card.type.toLowerCase().replace('é', 'e')">{{ card.type }}</span>
+            <span class="deck-item-name">{{ card.name }}</span>
+            <span class="deck-item-hp">{{ card.hp }} PS</span>
+            <span class="deck-item-remove">✕</span>
+          </div>
+        </div>
+
+        <!-- Botón de Guardado -->
+        <button class="btn-save-deck" 
+                [disabled]="selectedDeck.length !== 12"
+                [class.glowing]="selectedDeck.length === 12"
+                (click)="saveDeckAndGoHome()">
+          {{ selectedDeck.length === 12 ? 'Guardar y Cerrar Mazo' : 'Faltan cartas (Necesitas 12)' }}
+        </button>
+      </div>
+
+    </section>
+  </main>
+</div>

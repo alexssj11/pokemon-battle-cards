@@ -1,0 +1,111 @@
+<div class="card-container" 
+     [ngClass]="[getTypeClass(), isSelected ? 'selected' : '', isFlipped ? 'flipped' : '']"
+     [style.transform]="isHovered ? 'perspective(1000px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg) scale3d(1.05, 1.05, 1.05)' : 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)'"
+     (click)="onCardClick()">
+
+  <!-- ANVERSO DE LA CARTA (CARTA CERRADA / FACE DOWN) -->
+  <div class="card-back" *ngIf="isFlipped">
+    <div class="back-logo">
+      <div class="pokeball-glow"></div>
+      <div class="rune-circle"></div>
+      <span class="logo-text">POKÉMON</span>
+      <span class="logo-subtext">BATTLE CARDS</span>
+    </div>
+  </div>
+
+  <!-- REVERSO DE LA CARTA (CARTA ABIERTA / FACE UP) -->
+  <div class="card-front" *ngIf="!isFlipped">
+    <!-- Efecto de Brillo Holográfico -->
+    <div class="holo-foil" 
+         *ngIf="card.isHolo"
+         [style.background-position]="shimmerX + '% ' + shimmerY + '%'"
+         [style.opacity]="isHovered ? 0.38 : 0.18">
+    </div>
+
+    <!-- Efecto de Reflejo del mouse -->
+    <div class="card-shine"
+         [style.background]="'radial-gradient(circle at ' + shimmerX + '% ' + shimmerY + '%, rgba(255,255,255,0.18) 0%, transparent 60%)'">
+    </div>
+
+    <!-- Encabezado de la Carta -->
+    <div class="card-header">
+      <div class="name-container">
+        <span class="pokemon-rarity" [ngSwitch]="card.rarity">
+          <span *ngSwitchCase="'Ultra-Rara'">🌟🌟🌟</span>
+          <span *ngSwitchCase="'Rara'">🌟🌟</span>
+          <span *ngSwitchCase="'Poco Común'">🌟</span>
+          <span *ngSwitchDefault>⚪</span>
+        </span>
+        <h2 class="pokemon-name">{{ card.name }}</h2>
+      </div>
+      
+      <div class="hp-container">
+        <span class="hp-label">PS</span>
+        <span class="hp-value">{{ card.maxHp - card.damageTaken }}/{{ card.maxHp }}</span>
+        <div class="hp-bar-outer">
+          <div class="hp-bar-inner" 
+               [style.width.%]="((card.maxHp - card.damageTaken) / card.maxHp) * 100"
+               [ngClass]="{'low-hp': (card.maxHp - card.damageTaken) / card.maxHp < 0.35}">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ranura de Ilustración -->
+    <div class="image-slot">
+      <img [src]="card.imageUrl" [alt]="card.name" class="pokemon-image">
+      <div class="type-badge">{{ card.type }}</div>
+      
+      <!-- Energías Asignadas -->
+      <div class="energy-attachments" *ngIf="card.attachedEnergy > 0">
+        <span class="energy-bubble" *ngFor="let energy of getEnergyIcons()">⚡</span>
+      </div>
+
+      <!-- Efecto de Estado -->
+      <div class="status-overlay" *ngIf="card.statusEffect !== 'Ninguno'">
+        <span class="status-badge animated-pulse">⚡ {{ card.statusEffect }}</span>
+      </div>
+    </div>
+
+    <!-- Barra de Estadísticas de Combate -->
+    <div class="combat-stats-bar">
+      <span class="combat-stat-badge atk"><span class="label">ATK</span> {{ card.atk }}</span>
+      <span class="combat-stat-badge def"><span class="label">DEF</span> {{ card.def }}</span>
+      <span class="buff-badge shield" *ngIf="card.hasShield">🛡️ Escudo</span>
+      <span class="buff-badge double" *ngIf="card.hasDoubleAttack">⚡ Doble</span>
+    </div>
+
+    <!-- Caja de Ataques -->
+    <div class="attacks-box">
+      <div class="attack-row" *ngFor="let attack of card.attacks">
+        <div class="attack-cost">
+          <span class="energy-dot" *ngFor="let dummy of [].constructor(attack.energyCost)">⚡</span>
+        </div>
+        
+        <div class="attack-info">
+          <div class="attack-header">
+            <span class="attack-name">{{ attack.name }}</span>
+            <span class="attack-damage" *ngIf="attack.damage > 0">{{ attack.damage }}</span>
+          </div>
+          <p class="attack-desc">{{ attack.description }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estadísticas Inferiores -->
+    <div class="card-footer">
+      <div class="stat-block">
+        <span class="stat-label">Debilidad</span>
+        <span class="stat-value" *ngIf="card.weakness">{{ card.weakness.type }} x{{ card.weakness.multiplier }}</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-block">
+        <span class="stat-label">Resistencia</span>
+        <span class="stat-value">{{ card.resistance ? card.resistance.type + ' -' + card.resistance.value : 'Ninguna' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Borde de Selección Activo -->
+  <div class="selected-glow" *ngIf="isSelected"></div>
+</div>

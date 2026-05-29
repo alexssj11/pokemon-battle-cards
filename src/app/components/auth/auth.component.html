@@ -1,0 +1,202 @@
+<div class="auth-container">
+  <!-- Cyber vector grid background -->
+  <div class="cyber-grid"></div>
+  <div class="glowing-orb orange"></div>
+  <div class="glowing-orb violet"></div>
+
+
+  <!-- 1. FORMULARIO DE ACCESO (Si no hay sesión activa) -->
+  <main class="auth-box glass-panel animated-zoom" *ngIf="!state.currentUser()">
+    <header class="auth-header">
+      <div class="logo-circle">🎴</div>
+      <h2 class="auth-title">{{ isRegisterMode ? 'CREAR DUELISTA' : 'ACCEDER AL ESTADIO' }}</h2>
+      <p class="auth-subtitle">
+        {{ state.supabaseService.isConnected() ? 'Conectado a tu base de datos de Supabase' : 'Regístrate localmente para sincronizar tus victorias y derrotas.' }}
+      </p>
+    </header>
+
+    <form class="auth-form" (submit)="handleAuthSubmit(); $event.preventDefault()">
+      <!-- Campo Nombre de Usuario -->
+      <div class="input-group">
+        <label for="username" class="input-label">NOMBRE DE USUARIO</label>
+        <div class="input-wrapper">
+          <span class="input-icon">👤</span>
+          <input 
+            type="text" 
+            id="username" 
+            name="username"
+            class="cyber-input" 
+            placeholder="Ej. AshKetchum" 
+            [(ngModel)]="username" 
+            required>
+        </div>
+      </div>
+
+      <!-- Campo Correo (Solo Registro o Supabase) -->
+      <div class="input-group" *ngIf="isRegisterMode || state.supabaseService.isConnected()">
+        <label for="email" class="input-label">CORREO ELECTRÓNICO</label>
+        <div class="input-wrapper">
+          <span class="input-icon">✉️</span>
+          <input 
+            type="email" 
+            id="email" 
+            name="email"
+            class="cyber-input" 
+            placeholder="ejemplo@arena.com" 
+            [(ngModel)]="email" 
+            required>
+        </div>
+      </div>
+
+      <!-- Campo Contraseña -->
+      <div class="input-group">
+        <label for="password" class="input-label">CONTRASEÑA DE SEGURIDAD</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔑</span>
+          <input 
+            type="password" 
+            id="password" 
+            name="password"
+            class="cyber-input" 
+            placeholder="••••••••" 
+            [(ngModel)]="password" 
+            required>
+        </div>
+      </div>
+
+      <!-- Alertas de Error / Éxito (Sin alertas de navegador) -->
+      <div class="form-alert error animated-zoom" *ngIf="errorMessage">
+        ⚠️ {{ errorMessage }}
+      </div>
+      <div class="form-alert success animated-zoom" *ngIf="successMessage">
+        ✨ {{ successMessage }}
+      </div>
+
+      <button type="submit" class="btn-neon btn-neon-primary btn-submit">
+        {{ isRegisterMode ? 'REGISTRARSE' : 'INICIAR SESIÓN' }}
+      </button>
+    </form>
+
+    <footer class="auth-footer">
+      <button class="btn-toggle-mode" (click)="toggleMode()">
+        {{ isRegisterMode ? '¿Ya tienes cuenta? Iniciar Sesión' : '¿Nuevo duelista? Registrarse' }}
+      </button>
+      <button class="btn-back" (click)="goBack()">
+        ⬅️ Volver a la Arena Local
+      </button>
+    </footer>
+  </main>
+
+  <!-- 2. LOBBY MULTIJUGADOR ONLINE (Si hay sesión activa y no buscando match) -->
+  <main class="lobby-box glass-panel animated-zoom" *ngIf="state.currentUser() && !isSearchingMatch">
+    <header class="lobby-header">
+      <div class="profile-card">
+        <div class="avatar-glow">👤</div>
+        <div class="profile-info">
+          <h2 class="user-name">{{ state.currentUser()!.username }}</h2>
+          <span class="user-status" [class.real]="state.supabaseService.isConnected()">
+            {{ state.supabaseService.isConnected() ? 'CONECTADO A SUPABASE REAL' : 'MODO SIMULADOR LOCAL' }}
+          </span>
+        </div>
+        <button class="btn-logout" (click)="state.logout()">Salir</button>
+      </div>
+
+      <!-- Estadísticas del Duelista -->
+      <div class="stats-card">
+        <div class="stat-item">
+          <span class="stat-value wins">{{ state.userStats().wins }}</span>
+          <span class="stat-label">VICTORIAS</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-value losses">{{ state.userStats().losses }}</span>
+          <span class="stat-label">DERROTAS</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Alerta de Conexión Offline para guiar al usuario -->
+    <div class="offline-warning-lobby animated-zoom" *ngIf="!state.supabaseService.isConnected()">
+      💡 <b>Modo Simulador Activo:</b> Puedes crear o unirte a salas locales ficticias. Para conectar a una base de datos real con Supabase y jugar con otros usuarios, haz clic en el botón <b>⚙️ Configurar Supabase</b> arriba a la derecha.
+    </div>
+
+    <!-- Opciones de Juego Online -->
+    <section class="lobby-actions">
+      <button class="btn-neon btn-neon-primary btn-matchmaking animate-pulse" (click)="startMatchmaking()">
+        🚀 BUSCAR OPONENTE RÁPIDO
+      </button>
+      <button class="btn-neon btn-create-room" (click)="createRoom()">
+        ➕ CREAR SALA DE DUELO
+      </button>
+    </section>
+
+    <!-- Lista de salas online -->
+    <section class="rooms-section">
+      <h3 class="section-title">
+        {{ state.supabaseService.isConnected() ? 'SALAS ONLINE EN VIVO (SUPABASE)' : 'SALAS DE PRUEBA SIMULADAS' }}
+      </h3>
+      <div class="rooms-list">
+        <div class="room-card" *ngFor="let room of rooms" [class.full]="room.status === 'En Combate'">
+          <div class="room-details">
+            <span class="room-icon">🏟️</span>
+            <div class="room-info">
+              <span class="room-host">Sala de: {{ room.host }}</span>
+              <span class="room-status" [ngClass]="room.status === 'Esperando...' ? 'waiting' : 'playing'">
+                {{ room.status }}
+              </span>
+            </div>
+          </div>
+          <button class="btn-join" 
+                  [disabled]="room.status === 'En Combate'" 
+                  (click)="joinRoom(room)">
+            {{ room.status === 'En Combate' ? 'Lleno' : 'Unirse' }}
+          </button>
+        </div>
+
+        <div class="no-rooms-fallback" *ngIf="rooms.length === 0">
+          Actualmente no hay salas creadas. ¡Crea una tú mismo para que otros se unan!
+        </div>
+      </div>
+    </section>
+
+    <footer class="lobby-footer">
+      <button class="btn-back" (click)="goBack()">
+        ⬅️ Volver al Menú Principal
+      </button>
+    </footer>
+  </main>
+
+  <!-- 3. ESCRITORIO DE ESCANEO DE MATCHMAKING (Si está buscando oponente) -->
+  <main class="scanner-box glass-panel animated-zoom" *ngIf="isSearchingMatch">
+    <div class="radar-circle">
+      <div class="radar-sweep"></div>
+      <div class="radar-core">📡</div>
+    </div>
+    
+    <div class="scanner-details" *ngIf="!foundOpponent">
+      <h2 class="scanner-title animate-pulse">ESCANEANDO DUELISTAS...</h2>
+      <p class="scanner-subtitle">Buscando oponentes activos en la red...</p>
+      
+      <!-- Progress Bar -->
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" [style.width.%]="matchmakingProgress"></div>
+      </div>
+      <span class="progress-percent">{{ matchmakingProgress }}%</span>
+    </div>
+
+    <div class="scanner-details matched animated-zoom" *ngIf="foundOpponent">
+      <h2 class="matched-title">¡DUELISTA ENCONTRADO!</h2>
+      <div class="versus-profile">
+        <span class="vs-avatar player">{{ state.currentUser()?.username }}</span>
+        <span class="vs-divider">VS</span>
+        <span class="vs-avatar opponent animate-pulse">{{ foundOpponent }}</span>
+      </div>
+      <p class="matched-subtitle">Sincronizando el Estadio de Neón...</p>
+    </div>
+
+    <button class="btn-neon btn-cancel-search" (click)="cancelMatchmaking()" *ngIf="!foundOpponent">
+      Cancelar Búsqueda
+    </button>
+  </main>
+
+</div>

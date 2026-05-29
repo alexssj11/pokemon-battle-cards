@@ -1,0 +1,371 @@
+<div class="arena-wrapper" [ngClass]="{'shake-active': state.isShaking() === 'Player', 'shake-ai': state.isShaking() === 'AI'}">
+
+  <!-- ========================================== -->
+  <!-- PANEL IZQUIERDO: REPORTES Y RENDICIÓN -->
+  <!-- ========================================== -->
+  <aside class="sidebar-left glass-panel">
+    <div class="sidebar-header">
+      <span class="sidebar-badge" [ngClass]="state.currentTurn() === 'Player' ? 'badge-player' : 'badge-ai'">
+        {{ state.currentTurn() === 'Player' ? 'Tu Turno' : state.currentTurn() === 'AI' ? (state.isOnlineMode() ? 'Turno de ' + state.opponentUsername() : 'IA Pensando...') : 'Fase de Configuración' }}
+      </span>
+      <button class="btn-quit" (click)="quitBattle()">Rendirse</button>
+    </div>
+
+    <!-- Historial de Batalla -->
+    <div class="logs-console">
+      <h3 class="console-title">Historial de Combate</h3>
+      <div class="logs-scroll" #logsScrollContainer>
+        <div class="log-line" *ngFor="let log of state.gameLogs()">
+          {{ log }}
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================== -->
+  <!-- PANEL CENTRAL: EL TAPETE DE JUEGO -->
+  <!-- ========================================== -->
+  <main class="game-mat">
+
+    <!-- Banner de Ayuda y Tutorial en tiempo real (Consejo contextual) -->
+    <div class="tutorial-helper-banner glass-panel" *ngIf="state.getHelperMessage()">
+      <span class="helper-text">{{ state.getHelperMessage() }}</span>
+    </div>
+
+    <!-- 1. CAMPO DE LA IA (Zona Superior) -->
+    <div class="board-zone ai-zone">
+      <!-- Info de la IA y Premios / LP -->
+      <div class="player-info-tag">
+        <div class="info-details">
+          <span class="info-name">{{ state.isOnlineMode() ? state.opponentUsername() : 'Inteligencia Artificial' }}</span>
+          <span class="info-lp">LP: {{ animatedAiLp }} / 4000</span>
+          <div class="lp-bar-outer">
+            <div class="lp-bar-inner" [style.width.%]="(animatedAiLp / 4500) * 100"></div>
+          </div>
+        </div>
+        <div class="prize-bubbles">
+          <div class="prize-bubble" *ngFor="let p of [].constructor(state.aiPrizeCards())">🏆</div>
+        </div>
+      </div>
+
+      <!-- Banca de la IA (Hasta 4 cartas) -->
+      <div class="bench-row">
+        <div class="bench-slot-label">{{ state.isOnlineMode() ? 'BANCA RIVAL' : 'BANCA IA' }}</div>
+        <div class="bench-cards">
+          <div class="mini-card-slot" *ngFor="let card of state.aiBench()">
+            <app-pokemon-card [card]="card"></app-pokemon-card>
+          </div>
+          <div class="empty-bench-slot" *ngFor="let dummy of [].constructor(4 - state.aiBench().length)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. ZONA DE ENFRENTAMIENTO DIRECTO (Activos) -->
+    <div class="combat-showdown">
+      
+      <!-- Slot del Activo de la IA -->
+      <div class="active-card-holder ai-active-holder">
+        <!-- Daño y Curación Flotante -->
+        <div class="damage-text-fly" *ngIf="state.activeDamageText()?.target === 'AI'">
+          {{ state.activeDamageText()?.value }}
+        </div>
+        <div class="damage-text-fly lp-damage" *ngIf="state.activeDamageText()?.target === 'AILP'">
+          {{ state.activeDamageText()?.value }}
+        </div>
+        <div class="heal-text-fly" *ngIf="state.activeHealText()?.target === 'AI'">
+          {{ state.activeHealText()?.value }}
+        </div>
+        
+        <div class="slot-frame" [class.vacant]="!state.aiActive()">
+          <app-pokemon-card *ngIf="state.aiActive()" [card]="state.aiActive()!"></app-pokemon-card>
+          <div class="vacant-text" *ngIf="!state.aiActive()">{{ state.isOnlineMode() ? 'Esperando Activo del Oponente...' : 'Esperando Activo de la IA...' }}</div>
+        </div>
+        <span class="spot-label">{{ state.isOnlineMode() ? 'RIVAL ACTIVO' : 'IA ACTIVO' }}</span>
+      </div>
+
+      <!-- Divisor Versus Luminoso -->
+      <div class="vs-glow-divider">
+        <div class="divider-line"></div>
+        <div class="vs-badge">VS</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- Slot de tu Pokémon Activo -->
+      <div class="active-card-holder player-active-holder">
+        <!-- Daño y Curación Flotante -->
+        <div class="damage-text-fly" *ngIf="state.activeDamageText()?.target === 'Player'">
+          {{ state.activeDamageText()?.value }}
+        </div>
+        <div class="damage-text-fly lp-damage" *ngIf="state.activeDamageText()?.target === 'PlayerLP'">
+          {{ state.activeDamageText()?.value }}
+        </div>
+        <div class="heal-text-fly" *ngIf="state.activeHealText()?.target === 'Player'">
+          {{ state.activeHealText()?.value }}
+        </div>
+
+        <div class="slot-frame" [class.vacant]="!state.playerActive()">
+          <app-pokemon-card *ngIf="state.playerActive()" [card]="state.playerActive()!"></app-pokemon-card>
+          <div class="vacant-text animate-pulse" *ngIf="!state.playerActive()">¡Elige tu Pokémon Activo!</div>
+        </div>
+        <span class="spot-label">TU ACTIVO</span>
+      </div>
+
+    </div>
+
+    <!-- 3. TU CAMPO (Zona Inferior) -->
+    <div class="board-zone player-zone">
+      <!-- Tu Banca (Hasta 4 cartas) -->
+      <div class="bench-row">
+        <div class="bench-slot-label">TU BANCA</div>
+        <div class="bench-cards">
+          <div class="mini-card-slot interactive" *ngFor="let card of state.playerBench(); let idx = index">
+            <app-pokemon-card [card]="card"></app-pokemon-card>
+            
+            <div class="bench-overlay-actions">
+              <button class="btn-bench-act" 
+                      *ngIf="!state.playerActive()" 
+                      (click)="promoteBenchedToActive(idx)">
+                Promocionar
+              </button>
+              <button class="btn-bench-act" 
+                      *ngIf="state.playerEnergyToAttach() > 0 && !state.hasAttachedEnergyThisTurn()" 
+                      (click)="attachEnergyToBenched(card, idx)">
+                +1 🔋
+              </button>
+              <button class="btn-bench-act" 
+                      *ngIf="state.currentPhase() === 'Principal' && card.attachedEnergy >= 1" 
+                      (click)="activateBenchAbility(card, idx)">
+                Habilidad 🔮
+              </button>
+            </div>
+          </div>
+          <div class="empty-bench-slot" *ngFor="let dummy of [].constructor(4 - state.playerBench().length)">
+            <span class="slot-hint">Banca Libre</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info de tu Jugador y Premios / LP -->
+      <div class="player-info-tag player">
+        <div class="prize-bubbles">
+          <div class="prize-bubble" *ngFor="let p of [].constructor(state.playerPrizeCards())">🏆</div>
+        </div>
+        <div class="info-details text-right">
+          <span class="info-name">Tú (Contendiente)</span>
+          <span class="info-lp">LP: {{ animatedPlayerLp }} / 4000</span>
+          <div class="lp-bar-outer player">
+            <div class="lp-bar-inner player" [style.width.%]="(animatedPlayerLp / 4000) * 100"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. TU MANO (Panel de Selección Inferior) -->
+    <div class="player-hand-container glass-panel">
+      <div class="hand-header">
+        <span class="hand-title">Tu Mano ({{ state.playerHand().length }} Cartas)</span>
+        
+        <!-- Instrucciones contextuales -->
+        <span class="hand-hint" *ngIf="state.gameState() === 'setup'">
+          👉 ¡Elige una carta y colócala como **Activo** o en tu **Banca** (Máximo 5 cartas en total)!
+        </span>
+        <span class="hand-hint" *ngIf="state.gameState() === 'battle'">
+          👉 Selecciona una carta para ver acciones o colocarla en la Banca.
+        </span>
+      </div>
+
+      <div class="hand-scroll-row">
+        <div class="hand-card-wrapper" 
+             *ngFor="let card of state.playerHand()"
+             [class.card-selected]="selectedCardInHand?.id === card.id">
+          <app-pokemon-card [card]="card" (cardClick)="onHandCardClick($event)"></app-pokemon-card>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- PANEL DERECHO: ACCIONES Y FASES Y ENERGÍA -->
+  <!-- ========================================== -->
+  <aside class="sidebar-right glass-panel">
+    
+    <!-- Banner de Turno -->
+    <div class="turn-display-panel">
+      <div class="turn-title">ESTADO DE COMBATE</div>
+      <div class="turn-banner" [ngClass]="state.currentTurn() === 'Player' ? 'player-turn' : 'ai-turn'">
+        {{ state.gameState() === 'setup' ? 'Fase de Preparación' : state.currentTurn() === 'Player' ? 'TU TURNO' : (state.isOnlineMode() ? 'TURNO DEL RIVAL' : 'TURNO DE LA IA') }}
+      </div>
+      <div class="difficulty-alert" [ngClass]="state.isOnlineMode() ? 'medio' : state.difficulty().toLowerCase()">
+        {{ state.isOnlineMode() ? 'DUELO ONLINE 1V1' : 'DIFICULTAD: ' + state.difficulty() }}
+      </div>
+    </div>
+
+    <!-- Selector de Fases (Yu-Gi-Oh Rule) -->
+    <div class="phase-selector-panel" *ngIf="state.gameState() === 'battle'">
+      <div class="panel-subtitle">FASES DEL COMBATE</div>
+      <div class="phase-buttons-row">
+        <button class="btn-phase" 
+                [disabled]="true"
+                [class.active]="state.currentPhase() === 'Robo'">
+          Robo
+        </button>
+        <button class="btn-phase" 
+                [disabled]="state.currentTurn() !== 'Player'"
+                [class.active]="state.currentPhase() === 'Principal'"
+                (click)="changePhase('Principal')">
+          Principal
+        </button>
+        <button class="btn-phase" 
+                [disabled]="state.currentTurn() !== 'Player'"
+                [class.active]="state.currentPhase() === 'Ataque'"
+                (click)="changePhase('Ataque')">
+          Ataque
+        </button>
+        <button class="btn-phase end-turn-btn" 
+                [disabled]="state.currentTurn() !== 'Player'"
+                (click)="changePhase('Final')">
+          Fin
+        </button>
+      </div>
+    </div>
+
+    <!-- Acciones en Fase de Setup -->
+    <div class="actions-section" *ngIf="state.gameState() === 'setup'">
+      <h3 class="section-title">Colocación Inicial</h3>
+      
+      <div class="selected-card-preview" *ngIf="selectedCardInHand">
+        <span class="preview-name">Seleccionado: {{ selectedCardInHand.name }}</span>
+        <div class="preview-actions">
+          <button class="btn-action-panel primary" 
+                  [disabled]="state.playerActive() !== null"
+                  (click)="placeActiveFromHand()">
+            Mandar al Activo
+          </button>
+          <button class="btn-action-panel" 
+                  [disabled]="state.playerBench().length >= 4"
+                  (click)="placeBenchFromHand()">
+            Colocar en Banca
+          </button>
+        </div>
+      </div>
+      
+      <div class="preview-empty" *ngIf="!selectedCardInHand">
+        🎴 Selecciona una carta de tu mano para colocarla en el tablero.
+      </div>
+
+      <!-- Botón de Inicio de Batalla -->
+      <button class="btn-start-battle" 
+              [disabled]="!state.playerActive()"
+              [class.ready]="state.playerActive()"
+              (click)="state.startBattlePhase()">
+        ¡Listo para Luchar!
+      </button>
+    </div>
+
+    <!-- Acciones en Fase de Batalla -->
+    <div class="actions-section" *ngIf="state.gameState() === 'battle'">
+      
+      <!-- Reserva de Energía (Fase Principal) -->
+      <div class="energy-dashboard" *ngIf="state.currentPhase() === 'Principal'">
+        <span class="energy-title">Energía del Turno</span>
+        <div class="energy-pool-display">
+          <span class="energy-icon">🔋</span>
+          <span class="energy-count">{{ state.playerEnergyToAttach() }} Disponible</span>
+        </div>
+        <button class="btn-action-panel"
+                [disabled]="state.playerEnergyToAttach() === 0 || state.hasAttachedEnergyThisTurn() || !state.playerActive()"
+                (click)="attachEnergyToActive()">
+          Asignar 🔋 al Activo
+        </button>
+      </div>
+
+      <!-- Interacciones con mano en batalla (Fase Principal) -->
+      <div class="selected-card-preview" *ngIf="selectedCardInHand && state.currentTurn() === 'Player' && state.currentPhase() === 'Principal'">
+        <span class="preview-name">Acción de Carta: {{ selectedCardInHand.name }}</span>
+        <div class="preview-actions">
+          <button class="btn-action-panel" 
+                  [disabled]="state.playerBench().length >= 4"
+                  (click)="placeBenchFromHand()">
+            Bajar a la Banca
+          </button>
+        </div>
+      </div>
+
+      <!-- Habilidades en Fase Principal -->
+      <div class="abilities-dashboard" *ngIf="state.currentPhase() === 'Principal' && state.currentTurn() === 'Player'">
+        <span class="dashboard-title">Habilidad Pokémon Activo</span>
+        <button class="btn-ability-trigger"
+                *ngIf="state.playerActive()"
+                [disabled]="state.playerActive()!.attachedEnergy < 1"
+                (click)="activateActiveAbility()">
+          💥 Activar: {{ state.playerActive()!.type === 'Fuego' ? 'Llamarada Ígnea' : state.playerActive()!.type === 'Agua' ? 'Ola Curativa' : state.playerActive()!.type === 'Planta' ? 'Regeneración Forestal' : state.playerActive()!.type === 'Eléctrico' ? 'Sobrecarga' : state.playerActive()!.type === 'Psíquico' ? 'Telepatía' : 'Fortificación' }}
+        </button>
+        <div class="no-active-alert" *ngIf="!state.playerActive()">
+          Coloca un Pokémon Activo para usar su habilidad.
+        </div>
+      </div>
+
+      <!-- Declaración de Ataques (Fase de Ataque) -->
+      <div class="attacks-dashboard" *ngIf="state.currentPhase() === 'Ataque' && state.currentTurn() === 'Player'">
+        <span class="dashboard-title">Declarar Ataque con Activo</span>
+        
+        <div class="attack-buttons-list" *ngIf="state.playerActive()">
+          <button class="btn-attack-trigger" 
+                  *ngFor="let attack of state.playerActive()!.attacks; let attIdx = index"
+                  (click)="declareAttack(attIdx, false)">
+            <span class="trigger-name">⚔️ {{ attack.name }}</span>
+            <span class="trigger-dmg">{{ attack.damage }} DMG</span>
+          </button>
+          <div class="energy-warning-text" style="color: #3aff75; border-color: rgba(58, 255, 117, 0.2); background: rgba(58, 255, 117, 0.08); box-shadow: 0 0 10px rgba(58, 255, 117, 0.02);">
+            👉 Selecciona un ataque para ejecutarlo contra el Pokémon Activo {{ state.isOnlineMode() ? 'del oponente' : 'de la IA' }}.
+          </div>
+        </div>
+
+        <div class="no-active-alert" *ngIf="!state.playerActive()">
+          ⚠️ ¡No tienes un Pokémon Activo para declarar ataques!
+        </div>
+      </div>
+
+      <div class="ai-turn-placeholder" *ngIf="state.currentTurn() === 'AI'">
+        <div class="ai-pulse-glow"></div>
+        <span>{{ state.isOnlineMode() ? (state.opponentUsername() + ' está realizando movimientos...') : 'La IA está realizando movimientos...' }}</span>
+      </div>
+
+    </div>
+
+    <!-- Resumen de Cartas -->
+    <div class="piles-summary">
+      <div class="pile-stat">
+        <span class="pile-label">Mazo Restante</span>
+        <span class="pile-value">{{ state.playerDeck().length }} Cartas</span>
+      </div>
+      <div class="pile-stat">
+        <span class="pile-label">Descartes</span>
+        <span class="pile-value">{{ state.playerDiscard().length }} Cartas</span>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ========================================== -->
+  <!-- CAPA DE FIN DE JUEGO (GAME OVER) -->
+  <!-- ========================================== -->
+  <div class="game-over-overlay" *ngIf="state.gameState() === 'won' || state.gameState() === 'lost'">
+    <div class="overlay-card glass-panel" [ngClass]="state.gameState()">
+      <div class="crown-glow">🏆</div>
+      <h2 class="outcome-title">{{ state.gameState() === 'won' ? 'VICTORIA' : 'DERROTA' }}</h2>
+      <p class="outcome-subtitle">
+        {{ state.gameState() === 'won' 
+           ? (state.isOnlineMode() ? '¡Felicidades, Maestro Duelista! Has derrotado a tu oponente y dominado el Estadio.' : '¡Felicidades, Maestro Duelista! Has destruido el tablero de la IA y dominado el Estadio.') 
+           : (state.isOnlineMode() ? 'Una valiente batalla, pero tus LP fueron reducidos a 0 por tu oponente. ¡Vuelve a intentarlo!' : 'Una valiente batalla, pero tus LP fueron reducidos a 0. ¡Reformula tu mazo y vuelve a intentarlo!') }}
+      </p>
+
+      <div class="overlay-buttons">
+        <button class="btn-neon btn-neon-primary" (click)="restartBattle()" *ngIf="!state.isOnlineMode()">Revancha</button>
+        <button class="btn-neon" (click)="quitBattle()">Salir al Menú</button>
+      </div>
+    </div>
+  </div>
+
+</div>

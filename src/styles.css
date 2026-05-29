@@ -1,1 +1,323 @@
-/* You can add global styles to this file, and also import other style files */
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;650;700&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  /* Font Family */
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  /* Theme Colors */
+  --bg-dark: #070714;
+  --bg-darker: #04040a;
+  --bg-card: rgba(15, 15, 30, 0.65);
+  
+  --text-primary: #f0f0fa;
+  --text-secondary: #a0a0c0;
+  --text-muted: #6f6f90;
+  
+  /* Pokémon Type Colors (HSL Neon Glowing) */
+  --type-grass-hue: 130;
+  --type-grass: hsl(var(--type-grass-hue), 65%, 50%);
+  
+  --type-fire-hue: 14;
+  --type-fire: hsl(var(--type-fire-hue), 85%, 55%);
+  
+  --type-water-hue: 205;
+  --type-water: hsl(var(--type-water-hue), 85%, 55%);
+  
+  --type-electric-hue: 48;
+  --type-electric: hsl(var(--type-electric-hue), 95%, 50%);
+  
+  --type-psychic-hue: 295;
+  --type-psychic: hsl(var(--type-psychic-hue), 80%, 55%);
+  
+  --type-fighting-hue: 0;
+  --type-fighting: hsl(var(--type-fighting-hue), 70%, 48%);
+  
+  --type-colorless-hue: 220;
+  --type-colorless: hsl(var(--type-colorless-hue), 12%, 70%);
+
+  /* Neon Glow Intensities */
+  --glow-soft: 0 0 12px rgba(255, 255, 255, 0.1);
+  --glow-neon: 0 0 15px currentColor;
+
+  /* Transition Settings */
+  --transition-bezier: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --transition-speed: 0.3s;
+}
+
+/* Base resets */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-darker);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(26, 21, 62, 0.25) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(14, 38, 70, 0.25) 0%, transparent 40%);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Glassmorphism Styles */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+  transition: all var(--transition-speed) var(--transition-bezier);
+}
+
+.glass-panel-hover:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.65), 0 0 15px rgba(255, 255, 255, 0.05);
+}
+
+/* Premium Buttons */
+.btn-neon {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 12px 28px;
+  border-radius: 30px;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: all 0.25s var(--transition-bezier);
+  box-shadow: var(--glow-soft);
+  overflow: hidden;
+}
+
+.btn-neon::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  transition: 0.5s;
+}
+
+.btn-neon:hover::before {
+  left: 100%;
+}
+
+.btn-neon:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  color: #04040a;
+  border-color: #ffffff;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
+}
+
+.btn-neon-primary {
+  background: linear-gradient(135deg, #ff0055 0%, #7000ff 100%);
+  border: none;
+  color: #ffffff;
+}
+
+.btn-neon-primary:hover {
+  background: linear-gradient(135deg, #ff2a75 0%, #8824ff 100%);
+  color: #ffffff;
+  box-shadow: 0 0 25px rgba(255, 0, 85, 0.45);
+}
+
+/* Utility Animations */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+.shake {
+  animation: shake 0.4s var(--transition-bezier);
+}
+
+@keyframes damage-fly {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(-60px) scale(1.3); opacity: 0; }
+}
+
+.damage-indicator {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 2.2rem;
+  color: #ff3838;
+  text-shadow: 0 0 8px rgba(255, 0, 0, 0.8), 0 0 15px rgba(0,0,0,1);
+  pointer-events: none;
+  animation: damage-fly 1.2s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+  z-index: 100;
+}
+
+.energy-indicator {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: #2ce6ff;
+  text-shadow: 0 0 8px rgba(44, 230, 255, 0.8), 0 0 15px rgba(0,0,0,1);
+  pointer-events: none;
+  animation: damage-fly 1s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+  z-index: 100;
+}
+
+/* Holographic Foil Background Sparkle (Used inside cards) */
+@keyframes holo-sparkle {
+  0%, 100% { background-position: 0% 50%; opacity: 0.15; }
+  50% { background-position: 100% 50%; opacity: 0.35; }
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* ---------------------------------------------------- */
+/* Custom Cyber Modal overlay & Dialogs */
+/* ---------------------------------------------------- */
+.custom-modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(4, 4, 10, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 99999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.custom-modal-box {
+  width: 100%;
+  max-width: 480px;
+  background: linear-gradient(135deg, rgba(15, 15, 30, 0.9) 0%, rgba(7, 7, 20, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+.custom-modal-box.alert {
+  border-color: rgba(255, 170, 0, 0.3);
+  box-shadow: 0 0 25px rgba(255, 170, 0, 0.1), 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+.custom-modal-box.confirm {
+  border-color: rgba(112, 0, 255, 0.3);
+  box-shadow: 0 0 25px rgba(112, 0, 255, 0.1), 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+.modal-glow-badge {
+  font-size: 2.5rem;
+  animation: modal-badge-float 3s infinite alternate ease-in-out;
+}
+
+@keyframes modal-badge-float {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-6px); }
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.4rem;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.custom-modal-box.alert .modal-title {
+  color: #ffaa00;
+  text-shadow: 0 0 10px rgba(255, 170, 0, 0.3);
+}
+
+.custom-modal-box.confirm .modal-title {
+  color: #a673ff;
+  text-shadow: 0 0 10px rgba(166, 115, 255, 0.3);
+}
+
+.modal-message {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.btn-modal-accept {
+  flex: 1;
+  max-width: 150px;
+  background: linear-gradient(135deg, #00ff66 0%, #0077ff 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 20px !important;
+}
+
+.btn-modal-accept:hover {
+  box-shadow: 0 0 18px rgba(0, 255, 102, 0.45) !important;
+}
+
+.btn-modal-cancel {
+  flex: 1;
+  max-width: 150px;
+  background: rgba(255, 58, 58, 0.1) !important;
+  color: #ff3a3a !important;
+  border: 1px solid rgba(255, 58, 58, 0.3) !important;
+  border-radius: 20px !important;
+}
+
+.btn-modal-cancel:hover {
+  background: #ff3a3a !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(255, 58, 58, 0.45) !important;
+}
+
+@keyframes zoom-in {
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animated-zoom {
+  animation: zoom-in 0.25s var(--transition-bezier) forwards;
+}
+

@@ -1,0 +1,464 @@
+.deck-builder-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: calc(100vh - 40px);
+}
+
+/* ---------------------------------------------------- */
+/* Header Bar */
+/* ---------------------------------------------------- */
+.builder-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 28px;
+}
+
+.btn-back {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: 700;
+  padding: 10px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-back:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: translateX(-3px);
+}
+
+.builder-title {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, #ff0055 0%, #7000ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.deck-counter {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 8px 18px;
+  border-radius: 20px;
+  transition: all 0.3s ease;
+}
+
+.deck-counter.valid {
+  color: #3aff75;
+  border-color: #3aff75;
+  box-shadow: 0 0 12px rgba(58, 255, 117, 0.25);
+}
+
+.count-value {
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+/* ---------------------------------------------------- */
+/* Main Columns */
+/* ---------------------------------------------------- */
+.builder-main {
+  display: flex;
+  gap: 20px;
+  height: calc(100vh - 160px);
+}
+
+.catalog-section {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  overflow: hidden;
+}
+
+.deck-panel-section {
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+}
+
+.section-heading {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+/* ---------------------------------------------------- */
+/* Filters */
+/* ---------------------------------------------------- */
+.catalog-controls {
+  margin-bottom: 20px;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.75rem;
+  padding: 6px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.filter-btn.active {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+}
+
+/* Specific glowing borders for filter buttons */
+.filter-btn.active.filter-fire { background: var(--type-fire); color: #fff; box-shadow: 0 0 10px var(--type-fire); border-color: var(--type-fire); }
+.filter-btn.active.filter-water { background: var(--type-water); color: #fff; box-shadow: 0 0 10px var(--type-water); border-color: var(--type-water); }
+.filter-btn.active.filter-grass { background: var(--type-grass); color: #fff; box-shadow: 0 0 10px var(--type-grass); border-color: var(--type-grass); }
+.filter-btn.active.filter-electric { background: var(--type-electric); color: #000; box-shadow: 0 0 10px var(--type-electric); border-color: var(--type-electric); }
+.filter-btn.active.filter-psychic { background: var(--type-psychic); color: #fff; box-shadow: 0 0 10px var(--type-psychic); border-color: var(--type-psychic); }
+.filter-btn.active.filter-fighting { background: var(--type-fighting); color: #fff; box-shadow: 0 0 10px var(--type-fighting); border-color: var(--type-fighting); }
+.filter-btn.active.filter-colorless { background: var(--type-colorless); color: #000; box-shadow: 0 0 10px var(--type-colorless); border-color: var(--type-colorless); }
+
+/* ---------------------------------------------------- */
+/* Cards Scroll Grid */
+/* ---------------------------------------------------- */
+.cards-scroll-grid {
+  flex-grow: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 20px;
+  padding: 10px 4px;
+  justify-items: center;
+}
+
+.card-wrapper {
+  position: relative;
+  transition: opacity 0.3s ease;
+}
+
+.card-wrapper.already-in-deck {
+  opacity: 0.85;
+}
+
+.selection-indicator {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #3aff75;
+  color: #000000;
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 4px 10px;
+  border-radius: 12px;
+  box-shadow: 0 0 10px #3aff75;
+  z-index: 12;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------- */
+/* Stats Dashboard Panel */
+/* ---------------------------------------------------- */
+.stats-dashboard {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.metric-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.metric-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  color: #ffffff;
+}
+
+.metric-bar-outer {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.metric-bar-inner {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+.metric-bar-inner.hp { background: #3aff75; box-shadow: 0 0 8px #3aff75; }
+.metric-bar-inner.dmg { background: #ff0055; box-shadow: 0 0 8px #ff0055; }
+
+.type-distribution {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+  gap: 6px;
+}
+
+.dist-title {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.type-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.type-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.type-meter-label {
+  width: 70px;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.type-meter-bar-outer {
+  flex-grow: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.type-meter-bar-inner {
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+}
+
+/* Dynamic color lines for type meters */
+.bar-fuego { color: var(--type-fire); }
+.bar-agua { color: var(--type-water); }
+.bar-planta { color: var(--type-grass); }
+.bar-electrico { color: var(--type-electric); }
+.bar-psiquico { color: var(--type-psychic); }
+.bar-lucha { color: var(--type-fighting); }
+.bar-incoloro { color: var(--type-colorless); }
+
+.type-meter-count {
+  width: 15px;
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-align: right;
+  color: var(--text-secondary);
+}
+
+/* ---------------------------------------------------- */
+/* Selected Cards Scroll List */
+/* ---------------------------------------------------- */
+.deck-list-container {
+  flex-grow: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.deck-controls-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.control-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-action {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.7rem;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-action:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.btn-action.danger:hover {
+  background: rgba(255, 58, 58, 0.2);
+  color: #ff3a3a;
+  border-color: rgba(255, 58, 58, 0.4);
+}
+
+.deck-list-scroll {
+  flex-grow: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding-right: 2px;
+}
+
+.deck-list-empty {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding: 40px 10px;
+  line-height: 1.6;
+}
+
+.deck-item-row {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.deck-item-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  transform: translateX(4px);
+}
+
+.deck-item-index {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  width: 28px;
+}
+
+.deck-item-badge {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-right: 10px;
+  width: 70px;
+  text-align: center;
+}
+
+.badge-fuego { background: rgba(238, 129, 48, 0.2); color: var(--type-fire); border: 1px solid rgba(238, 129, 48, 0.4); }
+.badge-agua { background: rgba(99, 144, 240, 0.2); color: var(--type-water); border: 1px solid rgba(99, 144, 240, 0.4); }
+.badge-planta { background: rgba(122, 199, 76, 0.2); color: var(--type-grass); border: 1px solid rgba(122, 199, 76, 0.4); }
+.badge-electrico { background: rgba(247, 208, 44, 0.2); color: var(--type-electric); border: 1px solid rgba(247, 208, 44, 0.4); }
+.badge-psiquico { background: rgba(249, 85, 135, 0.2); color: var(--type-psychic); border: 1px solid rgba(249, 85, 135, 0.4); }
+.badge-lucha { background: rgba(194, 46, 40, 0.2); color: var(--type-fighting); border: 1px solid rgba(194, 46, 40, 0.4); }
+.badge-incoloro { background: rgba(168, 167, 122, 0.2); color: var(--type-colorless); border: 1px solid rgba(168, 167, 122, 0.4); }
+
+.deck-item-name {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  flex-grow: 1;
+}
+
+.deck-item-hp {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-right: 12px;
+}
+
+.deck-item-remove {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  transition: color 0.2s ease;
+}
+
+.deck-item-row:hover .deck-item-remove {
+  color: #ff3a3a;
+}
+
+/* ---------------------------------------------------- */
+/* Final Save Lock Button */
+/* ---------------------------------------------------- */
+.btn-save-deck {
+  width: 100%;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  transition: all 0.3s var(--transition-bezier);
+}
+
+.btn-save-deck.glowing {
+  background: linear-gradient(135deg, #00ff66 0%, #0077ff 100%);
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(0, 255, 102, 0.3);
+}
+
+.btn-save-deck.glowing:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(0, 255, 102, 0.55);
+}

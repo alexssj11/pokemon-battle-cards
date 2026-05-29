@@ -1,0 +1,89 @@
+<div class="landing-container">
+  
+  <!-- Cuadrícula Vectorial Estilo Cyberpunk -->
+  <div class="cyber-grid"></div>
+  <div class="glowing-orb orange"></div>
+  <div class="glowing-orb violet"></div>
+
+  <!-- Contenido Principal -->
+  <header class="hero-header">
+    <div class="logo-box animate-float">
+      <h1 class="logo-main">POKÉMON</h1>
+      <h2 class="logo-sub">BATTLE CARDS</h2>
+    </div>
+    <p class="hero-description">
+      Disfruta de un simulador de duelos TCG digital totalmente independiente y premium. Crea tu mazo ideal de exactamente 12 cartas con tus Pokémon favoritos, gestiona reservas de energía en tiempo real y desafía a una inteligente IA en la arena de combate neón.
+    </p>
+  </header>
+
+  <!-- Carrusel Giratorio de Cartas Exclusivas -->
+  <section class="showcase-section">
+    <div class="showcase-card-box" *ngIf="showcaseCards.length > 0">
+      <app-pokemon-card 
+        [card]="showcaseCards[activeShowcaseIndex]">
+      </app-pokemon-card>
+      
+      <!-- Pedestal de Luz Neon -->
+      <div class="card-platform"></div>
+    </div>
+  </section>
+
+  <!-- Selector de Dificultad -->
+  <section class="difficulty-selection glass-panel">
+    <span class="difficulty-title">DIFICULTAD DEL DUELO</span>
+    <div class="difficulty-options">
+      <button 
+        class="difficulty-btn facil" 
+        [class.active]="state.difficulty() === 'Fácil'"
+        (click)="setDifficulty('Fácil')">
+        🟢 FÁCIL
+      </button>
+      <button 
+        class="difficulty-btn medio" 
+        [class.active]="state.difficulty() === 'Medio'"
+        (click)="setDifficulty('Medio')">
+        🟡 MEDIO
+      </button>
+      <button 
+        class="difficulty-btn dificil" 
+        [class.active]="state.difficulty() === 'Difícil'"
+        (click)="setDifficulty('Difícil')">
+        🔴 DIFÍCIL
+      </button>
+    </div>
+    <p class="difficulty-desc">
+      @if (state.difficulty() === 'Fácil') {
+        <span>Ideal para aprender. IA estándar sin modificadores. LP iniciales: 4000.</span>
+      } @else if (state.difficulty() === 'Medio') {
+        <span>Desafío moderado. Las cartas de la IA obtienen +10% de ATK/DEF. LP iniciales: 4000.</span>
+      } @else if (state.difficulty() === 'Difícil') {
+        <span>Modo Supervivencia. IA agresiva (+25% ATK/DEF, 4500 LP). Inicias con 3000 LP y ataca tu banca.</span>
+      }
+    </p>
+  </section>
+
+  <!-- Acciones Principales -->
+  <footer class="hero-actions">
+    <button class="btn-neon btn-neon-primary btn-cta" (click)="startQuickPlay()">
+      Duelo Rápido VS IA
+    </button>
+    <button class="btn-neon btn-cta animate-pulse" (click)="enterOnlineMode()" style="background: linear-gradient(135deg, #7000ff 0%, #0055ff 100%); border-color: #a673ff; box-shadow: 0 0 15px rgba(112, 0, 255, 0.4);">
+      Duelo Online TCG
+    </button>
+    <button class="btn-neon btn-cta" (click)="enterDeckBuilder()">
+      Fábrica de Mazos
+    </button>
+  </footer>
+
+  <!-- Panel de Reglas -->
+  <section class="rules-section glass-panel">
+    <h3 class="rules-heading">Guía Rápida del Juego</h3>
+    <ul class="rules-list">
+      <li>🎴 **Construcción de Mazos**: Tu mazo debe tener exactamente 12 cartas. Inicias con una mano de 5.</li>
+      <li>🔋 **Carga de Energía**: Cada turno ganas 1 punto de energía que puedes asignar libremente a tu Pokémon Activo o en la Banca.</li>
+      <li>⚔️ **Combate Estratégico**: Asigna energía para cargar poderosos ataques y aprovecha el multiplicador de debilidad (x2 daño).</li>
+      <li>🏆 **Ganador del Duelo**: Al debilitar a un Pokémon enemigo, tomas una Carta de Premio. ¡El primero en tomar **3 premios** gana!</li>
+    </ul>
+  </section>
+
+</div>
